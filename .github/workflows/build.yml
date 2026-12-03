@@ -1,0 +1,64 @@
+on:
+  push:
+    branches: [main]
+    paths: ["jogo.zip", "launcher/**", "VERSAO.txt", ".github/workflows/exe-portatil.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Juntar o jogo ao programa de arranque
+        run: cp jogo.zip launcher/jogo.zip
+
+      - name: Teste rápido (o jogo tem de responder no servidor local)
+        working-directory: launcher
+        run: |
+          go vet ./...
+          go build -o ../hm_teste .
+          ../hm_teste &
+          sleep 3
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:47831/)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:47831/js/app.js)" = "200"
+          pkill hm_teste || true
+
+      - name: Compilar o .exe (com o ícone do jogo)
+        working-directory: launcher
+        env:
+          CGO_ENABLED: "0"
+          GOOS: windows
+          GOARCH: amd64
+        run: |
+          GOOS=linux GOARCH=amd64 go install github.com/akavel/rsrc@v0.10.2
+          "$(go env GOPATH)/bin/rsrc" -arch amd64 -ico icon.ico -o rsrc_windows_amd64.syso
+          mkdir -p ../dist
+          go build -trimpath -ldflags "-s -w -H=windowsgui" -o ../dist/HoqueiManager2027.exe .
+          cp ../jogo.zip ../dist/HoqueiManager2027_Pasta.zip
+          ls -la ../dist
+
+      - name: Guardar como ficheiro da execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: HoqueiManager2027-portatil
+          path: dist/*
+
+      - name: Publicar versão com ligação de descarga
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(cat VERSAO.txt | tr -d '[:space:]')"
+          if ! gh release view "$V" >/dev/null 2>&1; then
+            gh release create "$V" --title "Hóquei Manager 2027 $V" \
+              --notes "Versão portátil para Windows: descarrega o HoqueiManager2027.exe e abre (sem instalação). O Windows pode avisar que o programa não é conhecido: Mais informações > Executar mesmo assim."
+          fi
+          gh release upload "$V" dist/HoqueiManager2027.exe dist/HoqueiManager2027_Pasta.zip --clobber
+          echo "Ligação direta: https://github.com/${{ github.repository }}/releases/latest/download/HoqueiManager2027.exe" >> "$GITHUB_STEP_SUMMARY"
