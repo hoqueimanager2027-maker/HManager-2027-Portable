@@ -1,0 +1,25 @@
+Hóquei Manager 2027 — pacote para gerar o executável portátil (Windows)
+
+O que isto faz
+O GitHub compila sozinho um único ficheiro, HoqueiManager2027.exe (cerca de 17 MB), que abre o jogo numa janela própria sem instalar nada, e publica-o numa "versão" (Release) com uma ligação de descarga fixa.
+
+Passo a passo
+1. No GitHub, cria um repositório novo e PÚBLICO (por exemplo "hoquei-manager"). Tem de ser público para o link funcionar com toda a gente.
+2. Carrega nele, por "Add file > Upload files", TODO o conteúdo desta pasta (a pasta .github, a pasta launcher, jogo.zip, VERSAO.txt e este LEIA-ME). Se a pasta .github não aparecer ao arrastar, cria o ficheiro .github/workflows/exe-portatil.yml com "Add file > Create new file" e cola lá o conteúdo.
+3. Vai ao separador Settings > Actions > General > Workflow permissions e escolhe "Read and write permissions". Guarda.
+4. Vai ao separador Actions. O trabalho "Criar executável portátil (Windows)" arranca sozinho ao carregar os ficheiros; se não arrancar, escolhe-o na lista e carrega em "Run workflow". Demora 2 a 4 minutos.
+5. No fim, abre o separador Releases (lado direito da página do repositório): aparece "Hóquei Manager 2027 v0.4.38" com o HoqueiManager2027.exe.
+
+A ligação para partilhar (descarrega logo o programa e aponta sempre para a última versão):
+https://github.com/<utilizador>/<repositório>/releases/latest/download/HoqueiManager2027.exe
+
+Para publicar uma versão nova do jogo
+1. Substitui o jogo.zip no repositório (é a pasta HM2027 do jogo, comprimida; o zip da versão portátil que te entreguei serve).
+2. Muda o número em VERSAO.txt (por exemplo 0.4.39).
+3. O GitHub compila e publica outra vez; a ligação acima passa a descarregar a versão nova.
+
+Como funciona o executável
+- Abre o jogo no Edge ou no Chrome em modo aplicação (janela própria, ecrã inteiro; F11 alterna). Se nenhum existir, abre no browser por defeito.
+- Fechar a janela termina o programa.
+- Guardar descarrega um ficheiro .json para a pasta de transferências; Carregar abre-o. As definições do browser ficam em %AppData%\HoqueiManager2027.
+- O programa não está assinado: o Windows SmartScreen pode avisar "O Windows protegeu o seu PC". Escolher "Mais informações" > "Executar mesmo assim".
