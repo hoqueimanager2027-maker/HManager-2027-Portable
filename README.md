@@ -1,0 +1,1 @@
+# HManager-2027-Portable
