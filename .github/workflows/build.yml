@@ -1,7 +1,6 @@
 on:
   push:
     branches: [main]
-    paths: ["jogo.zip", "launcher/**", "VERSAO.txt", ".github/workflows/exe-portatil.yml"]
   workflow_dispatch:
 
 permissions:
